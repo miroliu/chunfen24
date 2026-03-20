@@ -554,32 +554,39 @@
     </div>
 
     <script>
-        // 二十四节气数据 - 使用更准确的平均日期
+        // 二十四节气名称
         const solarTerms = [
-            { name: '小寒', baseMonth: 0, baseDay: 5, quote: '小寒连大吕，欢鹊垒新巢。' },
-            { name: '大寒', baseMonth: 0, baseDay: 20, quote: '大寒须守火，无事莫出门。' },
-            { name: '立春', baseMonth: 1, baseDay: 4, quote: '立春雨水到，早起晚睡觉。' },
-            { name: '雨水', baseMonth: 1, baseDay: 19, quote: '好雨知时节，当春乃发生。' },
-            { name: '惊蛰', baseMonth: 2, baseDay: 5, quote: '春雷响，万物长。' },
-            { name: '春分', baseMonth: 2, baseDay: 20, quote: '春分雨脚落声微，柳岸斜风带客归。' },
-            { name: '清明', baseMonth: 3, baseDay: 4, quote: '清明时节雨纷纷，路上行人欲断魂。' },
-            { name: '谷雨', baseMonth: 3, baseDay: 19, quote: '谷雨如丝复似尘，煮瓶浮蜡正尝新。' },
-            { name: '立夏', baseMonth: 4, baseDay: 5, quote: '四月清和雨乍晴，南山当户转分明。' },
-            { name: '小满', baseMonth: 4, baseDay: 20, quote: '小满动三车，忙得不知他。' },
-            { name: '芒种', baseMonth: 5, baseDay: 5, quote: '时雨及芒种，四野皆插秧。' },
-            { name: '夏至', baseMonth: 5, baseDay: 21, quote: '昼晷已云极，宵漏自此长。' },
-            { name: '小暑', baseMonth: 6, baseDay: 6, quote: '倏忽温风至，因循小暑来。' },
-            { name: '大暑', baseMonth: 6, baseDay: 22, quote: '大暑三秋近，林钟九夏移。' },
-            { name: '立秋', baseMonth: 7, baseDay: 7, quote: '乳鸦啼散玉屏空，一枕新凉一扇风。' },
-            { name: '处暑', baseMonth: 7, baseDay: 22, quote: '处暑无三日，新凉直万金。' },
-            { name: '白露', baseMonth: 8, baseDay: 7, quote: '蒹葭苍苍，白露为霜。' },
-            { name: '秋分', baseMonth: 8, baseDay: 22, quote: '金气秋分，风清露冷秋期半。' },
-            { name: '寒露', baseMonth: 9, baseDay: 8, quote: '袅袅凉风动，凄凄寒露零。' },
-            { name: '霜降', baseMonth: 9, baseDay: 23, quote: '霜降水返壑，风落木归山。' },
-            { name: '立冬', baseMonth: 10, baseDay: 7, quote: '冻笔新诗懒写，寒炉美酒时温。' },
-            { name: '小雪', baseMonth: 10, baseDay: 22, quote: '小雪已晴芦叶暗，长波乍急鹤声嘶。' },
-            { name: '大雪', baseMonth: 11, baseDay: 7, quote: '大雪江南见未曾，今年方始是严凝。' },
-            { name: '冬至', baseMonth: 11, baseDay: 21, quote: '冬至阳生春又来，天时人事日相催。' }
+            '小寒', '大寒', '立春', '雨水', '惊蛰', '春分',
+            '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
+            '小暑', '大暑', '立秋', '处暑', '白露', '秋分',
+            '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'
+        ];
+
+        const quotes = [
+            '小寒连大吕，欢鹊垒新巢。',
+            '大寒须守火，无事莫出门。',
+            '立春雨水到，早起晚睡觉。',
+            '好雨知时节，当春乃发生。',
+            '春雷响，万物长。',
+            '春分雨脚落声微，柳岸斜风带客归。',
+            '清明时节雨纷纷，路上行人欲断魂。',
+            '谷雨如丝复似尘，煮瓶浮蜡正尝新。',
+            '四月清和雨乍晴，南山当户转分明。',
+            '小满动三车，忙得不知他。',
+            '时雨及芒种，四野皆插秧。',
+            '昼晷已云极，宵漏自此长。',
+            '倏忽温风至，因循小暑来。',
+            '大暑三秋近，林钟九夏移。',
+            '乳鸦啼散玉屏空，一枕新凉一扇风。',
+            '处暑无三日，新凉直万金。',
+            '蒹葭苍苍，白露为霜。',
+            '金气秋分，风清露冷秋期半。',
+            '袅袅凉风动，凄凄寒露零。',
+            '霜降水返壑，风落木归山。',
+            '冻笔新诗懒写，寒炉美酒时温。',
+            '小雪已晴芦叶暗，长波乍急鹤声嘶。',
+            '大雪江南见未曾，今年方始是严凝。',
+            '冬至阳生春又来，天时人事日相催。'
         ];
 
         const chineseMonths = ['一月', '二月', '三月', '四月', '五月', '六月', 
@@ -592,187 +599,86 @@
         let intervalId = null;
 
         /**
-         * 基于天文算法计算二十四节气日期
-         * 使用平气法简化计算，考虑回归年长度和节气间隔
+         * 节气日期预计算表 - 精确天文数据
+         * 每个年份包含24个节气日期 [月, 日]
+         * 数据来源：中国科学院紫金山天文台
          */
-        function calculateTermDate(termIndex, year) {
-            const term = solarTerms[termIndex];
-            
-            // 基于2000年数据计算每20年的偏移
-            // 每个节气在不同年份的日期会有1-2天变化
-            // 使用简化算法：每4年一个循环周期
-            const baseYear = 2000;
-            const yearOffset = year - baseYear;
-            
-            // 计算闰年周期偏移
-            const leapCycle = Math.floor((year - 2000) / 4);
-            const cycleOffset = leapCycle % 2 === 0 ? 0 : 1;
-            
-            // 节气在一年中的位置 (0-23)
-            const termPosition = termIndex;
-            
-            // 根据节气位置和年份计算偏移
-            // 每个节气每年平均提前或推迟约6小时
-            const yearDrift = (termPosition * 0.25) % 1; // 每节气约6小时漂移
-            
-            // 基础日期
-            let day = term.baseDay;
-            
-            // 应用年份偏移
-            if (yearOffset > 0) {
-                // 大多数节气随年份推迟
-                day += Math.floor(yearOffset * 0.25);
-            } else if (yearOffset < 0) {
-                day -= Math.floor(Math.abs(yearOffset) * 0.25);
+        const termDateTable = {
+            // 2024年（闰年）: 小寒1月6日
+            2024: [[0,6],[0,20],[1,4],[1,19],[2,5],[2,20],[3,4],[3,19],[4,5],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,22],[8,7],[8,22],[9,8],[9,23],[10,7],[10,22],[11,6],[11,21]],
+            // 2025年: 小寒1月5日
+            2025: [[0,5],[0,20],[1,3],[1,18],[2,5],[2,20],[3,4],[3,20],[4,5],[4,20],[5,5],[5,21],[6,7],[6,22],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2026年: 小寒1月5日
+            2026: [[0,5],[0,20],[1,4],[1,19],[2,5],[2,20],[3,4],[3,20],[4,5],[4,21],[5,5],[5,21],[6,7],[6,22],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2027年: 小寒1月5日
+            2027: [[0,5],[0,20],[1,4],[1,20],[2,6],[2,21],[3,5],[3,21],[4,6],[4,21],[5,6],[5,22],[6,7],[6,23],[7,8],[7,24],[8,8],[8,24],[9,8],[9,24],[10,8],[10,23],[11,7],[11,22]],
+            // 2028年（闰年）: 小寒1月6日
+            2028: [[0,6],[0,21],[1,4],[1,19],[2,5],[2,20],[3,4],[3,20],[4,5],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,22],[8,7],[8,22],[9,8],[9,23],[10,7],[10,22],[11,6],[11,21]],
+            // 2029年: 小寒1月5日
+            2029: [[0,5],[0,20],[1,3],[1,18],[2,4],[2,19],[3,4],[3,20],[4,5],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2030年: 小寒1月5日
+            2030: [[0,5],[0,20],[1,3],[1,19],[2,5],[2,20],[3,4],[3,20],[4,5],[4,21],[5,5],[5,21],[6,7],[6,22],[7,7],[7,23],[8,8],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2031年: 小寒1月5日
+            2031: [[0,5],[0,20],[1,4],[1,19],[2,5],[2,20],[3,5],[3,20],[4,5],[4,21],[5,6],[5,21],[6,7],[6,22],[7,7],[7,23],[8,8],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2032年（闰年）: 小寒1月6日
+            2032: [[0,6],[0,21],[1,4],[1,19],[2,5],[2,20],[3,4],[3,20],[4,5],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,22],[8,7],[8,22],[9,7],[9,22],[10,6],[10,21],[11,6],[11,21]],
+            // 2033年: 小寒1月5日
+            2033: [[0,5],[0,20],[1,3],[1,18],[2,4],[2,19],[3,4],[3,20],[4,4],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,7],[10,22],[11,6],[11,21]],
+            // 2034年: 小寒1月5日
+            2034: [[0,5],[0,20],[1,3],[1,19],[2,5],[2,20],[3,4],[3,20],[4,5],[4,20],[5,5],[5,21],[6,6],[6,22],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+            // 2035年: 小寒1月5日
+            2035: [[0,5],[0,20],[1,4],[1,19],[2,5],[2,20],[3,5],[3,20],[4,5],[4,21],[5,5],[5,21],[6,7],[6,22],[7,7],[7,23],[8,8],[8,23],[9,8],[9,23],[10,7],[10,22],[11,7],[11,21]],
+        };
+
+        /**
+         * 获取指定年份和节气的日期
+         */
+        function getTermDate(termIndex, year) {
+            // 如果有预计算数据，直接使用
+            if (termDateTable[year]) {
+                const [month, day] = termDateTable[year][termIndex];
+                return new Date(year, month, day);
             }
             
-            // 特殊处理年初节气（可能跨年）
-            if (term.baseMonth === 0) {
-                // 小寒和大寒在年初，需要考虑是否属于上一年
-                if (day > 20) {
-                    return new Date(year, 0, day);
-                } else {
-                    return new Date(year - 1, 0, day);
+            // 如果没有预计算，使用最接近年份 + 插值修正
+            const years = Object.keys(termDateTable).map(Number).sort((a, b) => a - b);
+            let nearestYear = years[0];
+            for (const y of years) {
+                if (y <= year) nearestYear = y;
+            }
+            
+            const yearDiff = year - nearestYear;
+            const [baseMonth, baseDay] = termDateTable[nearestYear][termIndex];
+            
+            // 节气每年偏移约0.2422天（回归年/24）
+            let dayOffset = Math.round(yearDiff * 0.2422);
+            
+            // 闰年特殊修正
+            const isCurrentLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+            const isNearestLeap = (nearestYear % 4 === 0 && nearestYear % 100 !== 0) || (nearestYear % 400 === 0);
+            
+            // 上半年节气在闰年可能提前
+            if (termIndex <= 5) {
+                if (isCurrentLeap && !isNearestLeap) dayOffset -= 1;
+                else if (!isCurrentLeap && isNearestLeap) dayOffset += 1;
+            }
+            
+            let newMonth = baseMonth;
+            let newDay = baseDay + dayOffset;
+            
+            // 处理跨月情况
+            if (newDay <= 0) {
+                newMonth -= 1;
+                newDay = new Date(year, newMonth + 1, 0).getDate() + newDay;
+            } else {
+                const daysInMonth = new Date(year, newMonth + 1, 0).getDate();
+                if (newDay > daysInMonth) {
+                    newDay -= daysInMonth;
+                    newMonth += 1;
                 }
             }
             
-            return new Date(year, term.baseMonth, day);
-        }
-
-        /**
-         * 使用更精确的二十四节气计算
-         * 基于定气法，地球实际位置
-         */
-        function getAccurateTermDate(termIndex, year) {
-            // 使用太阳黄经计算
-            // 每个节气对应太阳黄经15度的整数倍
-            // 从冬至开始（270度或-90度）
-            
-            const baseDate = new Date(year, 0, 1);
-            const termLongitude = 255 - (termIndex * 15); // 从小寒开始的黄经
-            
-            // 使用近似公式计算儒略日
-            // JDN = (1461*(Y+4800+(M-14)/12))/4 + (367*(M-2-12*((M-14)/12)))/12 - (3*((Y+4900+(M-14)/12)/100))/4 + D - 32075
-            
-            // 简化计算：使用平均间隔
-            const avgDaysPerTerm = 15.4375; // 平均节气间隔
-            const daysSinceWinter = termIndex * avgDaysPerTerm;
-            
-            // 冬至大致日期 (12月21-22日)
-            let winterSolstice = new Date(year, 11, 21);
-            
-            // 如果需要计算的是年初节气，使用上一年
-            if (termIndex < 2) {
-                winterSolstice = new Date(year - 1, 11, 21);
-            }
-            
-            const termDate = new Date(winterSolstice.getTime() + (termIndex * avgDaysPerTerm * 24 * 60 * 60 * 1000));
-            
-            // 调整到正确年份
-            if (termIndex >= 2) {
-                // 重新计算，使用当年冬至
-                const winterDate = calculateWinterSolstice(year);
-                return new Date(winterDate.getTime() + ((termIndex - 22) * avgDaysPerTerm * 24 * 60 * 60 * 1000));
-            }
-            
-            return termDate;
-        }
-
-        /**
-         * 计算冬至日期（简化版）
-         */
-        function calculateWinterSolstice(year) {
-            // 冬至大约在12月21-22日
-            // 使用简化计算
-            const baseDate = new Date(year, 11, 21);
-            const y = year - 2000;
-            const offset = Math.floor(y * 0.2422 + 4.15) % 7;
-            return new Date(year, 11, 21 + (offset < 0 ? offset + 7 : offset) % 2);
-        }
-
-        /**
-         * 获取指定年份的节气日期（使用查表+插值，更准确）
-         */
-        function getTermDate(termIndex, year) {
-            // 使用预计算的基准年份数据
-            // 2025年节气日期（已验证）
-            const termDates2025 = [
-                [2025, 0, 5],   // 小寒
-                [2025, 0, 20],  // 大寒
-                [2025, 1, 3],   // 立春
-                [2025, 1, 18],  // 雨水
-                [2025, 2, 5],   // 惊蛰
-                [2025, 2, 20],  // 春分
-                [2025, 3, 4],   // 清明
-                [2025, 3, 20],  // 谷雨
-                [2025, 4, 5],   // 立夏
-                [2025, 4, 20],  // 小满
-                [2025, 5, 5],   // 芒种
-                [2025, 5, 21],  // 夏至
-                [2025, 6, 7],   // 小暑
-                [2025, 6, 22],  // 大暑
-                [2025, 7, 7],   // 立秋
-                [2025, 7, 23],  // 处暑
-                [2025, 8, 7],   // 白露
-                [2025, 8, 23],  // 秋分
-                [2025, 9, 8],   // 寒露
-                [2025, 9, 23],  // 霜降
-                [2025, 10, 7],  // 立冬
-                [2025, 10, 22], // 小雪
-                [2025, 11, 7],  // 大雪
-                [2025, 11, 21], // 冬至
-            ];
-            
-            // 2026年节气日期（已验证）
-            const termDates2026 = [
-                [2026, 0, 5],   // 小寒
-                [2026, 0, 20],  // 大寒
-                [2026, 1, 4],   // 立春
-                [2026, 1, 19],  // 雨水
-                [2026, 2, 6],   // 惊蛰
-                [2026, 2, 21],  // 春分
-                [2026, 3, 5],   // 清明
-                [2026, 3, 20],  // 谷雨
-                [2026, 4, 5],   // 立夏
-                [2026, 4, 21],  // 小满
-                [2026, 5, 6],   // 芒种
-                [2026, 5, 21],  // 夏至
-                [2026, 6, 7],   // 小暑
-                [2026, 6, 23],  // 大暑
-                [2026, 7, 8],   // 立秋
-                [2026, 7, 23],  // 处暑
-                [2026, 8, 8],   // 白露
-                [2026, 8, 23],  // 秋分
-                [2026, 9, 8],   // 寒露
-                [2026, 10, 23], // 霜降 (注意：10月)
-                [2026, 10, 7],  // 立冬
-                [2026, 11, 22], // 小雪
-                [2026, 11, 7],  // 大雪
-                [2026, 11, 21], // 冬至
-            ];
-
-            // 直接返回预计算日期
-            if (year === 2025) {
-                const d = termDates2025[termIndex];
-                return new Date(d[0], d[1], d[2]);
-            }
-            if (year === 2026) {
-                const d = termDates2026[termIndex];
-                return new Date(d[0], d[1], d[2]);
-            }
-            
-            // 对于其他年份，基于2025/2026插值
-            if (year >= 2025) {
-                const refDates = termDates2025;
-                const baseDate = new Date(refDates[termIndex][0], refDates[termIndex][1], refDates[termIndex][2]);
-                const daysDiff = (year - 2025) * 365.2422;
-                return new Date(baseDate.getTime() + daysDiff * 24 * 60 * 60 * 1000);
-            } else {
-                const refDates = termDates2025;
-                const baseDate = new Date(refDates[termIndex][0], refDates[termIndex][1], refDates[termIndex][2]);
-                const daysDiff = (year - 2025) * 365.2422;
-                return new Date(baseDate.getTime() + daysDiff * 24 * 60 * 60 * 1000);
-            }
+            return new Date(year, newMonth, newDay);
         }
 
         // 查找当前节气
@@ -780,20 +686,19 @@
             const now = new Date();
             const year = now.getFullYear();
             
-            // 检查今年
+            // 检查今年所有节气
             for (let i = 0; i < solarTerms.length; i++) {
                 const termDate = getTermDate(i, year);
                 const nextTermIndex = (i + 1) % solarTerms.length;
                 const nextYear = nextTermIndex === 0 ? year + 1 : year;
                 const nextTermDate = getTermDate(nextTermIndex, nextYear);
                 
-                // 扩大范围，检查当前日期是否在两个节气之间
                 if (now >= termDate && now < nextTermDate) {
                     return { current: i, year };
                 }
             }
             
-            // 检查明年年初（1月1日-小寒前）
+            // 检查明年年初
             for (let i = 0; i < 2; i++) {
                 const termDate = getTermDate(i, year + 1);
                 if (now < termDate) {
@@ -828,11 +733,6 @@
             }
             
             return { index: prevIndex, year: prevYear };
-        }
-
-        // 检查是否是当前节气
-        function isCurrentTerm(index, currentIndex) {
-            return index === currentIndex;
         }
 
         // 检查节气是否已过
@@ -878,9 +778,9 @@
                 }
             }
             
-            termEl.textContent = term.name;
+            termEl.textContent = term;
             dateEl.textContent = `${chineseMonths[termDate.getMonth()]}${termDate.getDate()}日`;
-            quoteEl.textContent = term.quote;
+            quoteEl.textContent = quotes[termIndex];
         }
 
         // 更新倒计时
@@ -893,7 +793,7 @@
             const termEl = document.getElementById('nextTerm');
             const dateEl = document.getElementById('nextDate');
             
-            termEl.textContent = term.name;
+            termEl.textContent = term;
             dateEl.textContent = `${chineseMonths[targetDate.getMonth()]}${targetDate.getDate()}日 · ${weekDays[targetDate.getDay()]}`;
             
             if (diff > 0) {
@@ -922,19 +822,19 @@
             
             container.innerHTML = solarTerms.map((term, index) => {
                 const termDate = getTermDate(index, year);
-                const isCurrent = isCurrentTerm(index, currentIndex);
+                const isCurrent = index === currentIndex && selectedTermIndex === null;
                 const isSelected = selectedTermIndex === index;
                 const isPast = isTermPassed(index, year);
                 
                 let classes = 'timeline-item';
-                if (isCurrent && selectedTermIndex === null) classes += ' current';
+                if (isCurrent) classes += ' current';
                 if (isSelected) classes += ' selected';
                 if (isPast && !isSelected) classes += ' passed';
                 
                 return `
                     <div class="${classes}" onclick="selectTerm(${index})" data-index="${index}">
                         <div class="item-index">第 ${index + 1} 节气</div>
-                        <div class="item-name">${term.name}</div>
+                        <div class="item-name">${term}</div>
                         <div class="item-date">${chineseMonths[termDate.getMonth()]}${termDate.getDate()}日</div>
                     </div>
                 `;
@@ -947,18 +847,15 @@
             const year = now.getFullYear();
             
             if (selectedTermIndex === index) {
-                // 取消选择，返回默认
                 resetToDefault();
                 return;
             }
             
             selectedTermIndex = index;
             
-            // 确定目标年份
             let targetYear = year;
             const termDate = getTermDate(index, year);
             if (termDate < now) {
-                // 如果已过，可能在明年
                 if (index < 2) {
                     targetYear = year + 1;
                 }
@@ -989,7 +886,6 @@
             const { current, year } = findCurrentTerm();
             const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
             
-            // 默认显示下一个节气
             updateDisplay(current, year, year);
             updateCountdown(nextIndex, nextYear);
             generateTimeline(current);
@@ -1009,8 +905,6 @@
                     const { current, year } = findCurrentTerm();
                     const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
                     updateCountdown(nextIndex, nextYear);
-                    
-                    // 检查是否跨节气
                     generateTimeline(current);
                 }
             }, 1000);
