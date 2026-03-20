@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国二十四节气 · 倒计时日历</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c41e3a;
+            --gold: #d4a574;
+            --ink: #1a1a2e;
+            --paper: #f5f0e8;
+            --mist: rgba(245, 240, 232, 0.85);
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 动态背景 */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.08;
+            background-image: 
+                radial-gradient(circle at 20% 30%, var(--primary) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, var(--gold) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(212,165,116,0.1) 30px, rgba(212,165,116,0.1) 60px);
+            animation: breathe 8s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.06; }
+            50% { opacity: 0.1; }
+        }
+
+        /* 云纹装饰 */
+        .cloud-pattern {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath fill='%23d4a574' d='M50,80 Q70,60 90,80 T130,80 T170,80 Q150,40 130,40 Q110,20 90,40 Q70,20 50,40 Q30,40 30,80'/%3E%3C/svg%3E");
+            background-size: 300px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* 标题区域 */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .main-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: clamp(3rem, 8vw, 5rem);
+            color: var(--gold);
+            letter-spacing: 0.3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(212, 165, 116, 0.3);
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 40px rgba(212, 165, 116, 0.3); }
+            50% { text-shadow: 0 0 60px rgba(212, 165, 116, 0.5); }
+        }
+
+        .subtitle {
+            color: rgba(245, 240, 232, 0.6);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.5em;
+        }
+
+        /* 当前节气卡片 */
+        .current-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 80px;
+        }
+
+        .current-card {
+            background: linear-gradient(145deg, var(--mist), rgba(255,255,255,0.95));
+            border-radius: 20px;
+            padding: 50px 60px;
+            text-align: center;
+            position: relative;
+            box-shadow: 
+                0 25px 80px rgba(0,0,0,0.4),
+                0 0 0 1px rgba(212,165,116,0.2),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .current-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--gold), var(--primary), var(--gold));
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .era-label {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 20px;
+        }
+
+        .current-solar-term {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 4.5rem;
+            color: var(--ink);
+            margin: 15px 0;
+            line-height: 1.2;
+        }
+
+        .current-date {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 0 auto 30px;
+        }
+
+        .quote {
+            color: #555;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            opacity: 0.8;
+        }
+
+        /* 倒计时区域 */
+        .countdown-section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--gold);
+            font-size: 1.5rem;
+            letter-spacing: 0.3em;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .section-title::before,
+        .section-title::after {
+            content: '◈';
+            margin: 0 20px;
+            opacity: 0.5;
+        }
+
+        .countdown-card {
+            background: linear-gradient(145deg, rgba(196, 30, 58, 0.1), rgba(212, 165, 116, 0.1));
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .next-term-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.8rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .next-term-date {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .countdown-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px 15px;
+            border: 1px solid rgba(212,165,116,0.2);
+        }
+
+        .countdown-number {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .countdown-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        /* 节气时间线 */
+        .timeline-section {
+            margin-bottom: 60px;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .timeline-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(212,165,116,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .timeline-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-color: rgba(212,165,116,0.4);
+        }
+
+        .timeline-item.current {
+            border-color: var(--primary);
+            background: rgba(196, 30, 58, 0.15);
+        }
+
+        .timeline-item.current::after {
+            content: '◆';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .timeline-item.passed {
+            opacity: 0.5;
+        }
+
+        .item-index {
+            font-size: 0.75rem;
+            color: var(--gold);
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .item-date {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* 装饰元素 */
+        .corner-decoration {
+            position: fixed;
+            width: 150px;
+            height: 150px;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        .corner-decoration.top-left {
+            top: 20px;
+            left: 20px;
+            border-top: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
+        }
+
+        .corner-decoration.top-right {
+            top: 20px;
+            right: 20px;
+            border-top: 2px solid var(--gold);
+            border-right: 2px solid var(--gold);
+        }
+
+        .corner-decoration.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-bottom: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
+        }
+
+        .corner-decoration.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-bottom: 2px solid var(--gold);
+            border-right: 2px solid var(--gold);
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .timeline-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .timeline::before {
+                display: none;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .timeline-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .current-card {
+                padding: 35px 25px;
+            }
+            
+            .current-solar-term {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timeline-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-title {
+                letter-spacing: 0.15em;
+            }
+            
+            .section-title::before,
+            .section-title::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="cloud-pattern"></div>
+    
+    <div class="corner-decoration top-left"></div>
+    <div class="corner-decoration top-right"></div>
+    <div class="corner-decoration bottom-left"></div>
+    <div class="corner-decoration bottom-right"></div>
+
+    <div class="container">
+        <header>
+            <h1 class="main-title">二十四节气</h1>
+            <p class="subtitle">春去秋来 · 岁时有序</p>
+        </header>
+
+        <!-- 当前节气 -->
+        <section class="current-section">
+            <div class="current-card">
+                <span class="era-label">当前节气</span>
+                <h2 class="current-solar-term" id="currentTerm">春分</h2>
+                <p class="current-date" id="currentDate">三月二十日 - 四月四日</p>
+                <div class="divider"></div>
+                <p class="quote" id="quote">春分雨脚落声微，柳岸斜风带客归。</p>
+            </div>
+        </section>
+
+        <!-- 倒计时 -->
+        <section class="countdown-section">
+            <h3 class="section-title">距离下一节气</h3>
+            <div class="countdown-card">
+                <h4 class="next-term-name" id="nextTerm">清明</h4>
+                <p class="next-term-date" id="nextDate">四月四日 · 星期三</p>
+                <div class="countdown-grid">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">天</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">时</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">分</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">秒</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 节气时间线 -->
+        <section class="timeline-section">
+            <h3 class="section-title">节气一览</h3>
+            <div class="timeline">
+                <div class="timeline-grid" id="timelineGrid">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>传承千年智慧 · 顺应自然之道</p>
+        </footer>
+    </div>
+
+    <script>
+        // 二十四节气数据
+        const solarTerms = [
+            { name: '小寒', month: 0, day: 5, quote: '小寒连大吕，欢鹊垒新巢。' },
+            { name: '大寒', month: 0, day: 20, quote: '大寒须守火，无事莫出门。' },
+            { name: '立春', month: 1, day: 4, quote: '立春雨水到，早起晚睡觉。' },
+            { name: '雨水', month: 1, day: 19, quote: '好雨知时节，当春乃发生。' },
+            { name: '惊蛰', month: 2, day: 6, quote: '春雷响，万物长。' },
+            { name: '春分', month: 2, day: 21, quote: '春分雨脚落声微，柳岸斜风带客归。' },
+            { name: '清明', month: 3, day: 5, quote: '清明时节雨纷纷，路上行人欲断魂。' },
+            { name: '谷雨', month: 3, day: 20, quote: '谷雨如丝复似尘，煮瓶浮蜡正尝新。' },
+            { name: '立夏', month: 4, day: 5, quote: '四月清和雨乍晴，南山当户转分明。' },
+            { name: '小满', month: 4, day: 21, quote: '小满动三车，忙得不知他。' },
+            { name: '芒种', month: 5, day: 6, quote: '时雨及芒种，四野皆插秧。' },
+            { name: '夏至', month: 5, day: 21, quote: '昼晷已云极，宵漏自此长。' },
+            { name: '小暑', month: 6, day: 7, quote: '倏忽温风至，因循小暑来。' },
+            { name: '大暑', month: 6, day: 23, quote: '大暑三秋近，林钟九夏移。' },
+            { name: '立秋', month: 7, day: 8, quote: '乳鸦啼散玉屏空，一枕新凉一扇风。' },
+            { name: '处暑', month: 7, day: 23, quote: '处暑无三日，新凉直万金。' },
+            { name: '白露', month: 8, day: 8, quote: '蒹葭苍苍，白露为霜。' },
+            { name: '秋分', month: 8, day: 23, quote: '金气秋分，风清露冷秋期半。' },
+            { name: '寒露', month: 9, day: 8, quote: '袅袅凉风动，凄凄寒露零。' },
+            { name: '霜降', month: 9, day: 23, quote: '霜降水返壑，风落木归山。' },
+            { name: '立冬', month: 10, day: 7, quote: '冻笔新诗懒写，寒炉美酒时温。' },
+            { name: '小雪', month: 10, day: 22, quote: '小雪已晴芦叶暗，长波乍急鹤声嘶。' },
+            { name: '大雪', month: 11, day: 7, quote: '大雪江南见未曾，今年方始是严凝。' },
+            { name: '冬至', month: 11, day: 22, quote: '冬至阳生春又来，天时人事日相催。' }
+        ];
+
+        const chineseMonths = ['一月', '二月', '三月', '四月', '五月', '六月', 
+                               '七月', '八月', '九月', '十月', '十一月', '十二月'];
+        
+        const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+        // 获取指定年份的节气日期（考虑年份偏移）
+        function getTermDate(termIndex, year) {
+            const term = solarTerms[termIndex];
+            // 每个节气在不同年份可能有1-2天差异
+            // 使用简化的计算方式
+            const baseYear = 2024;
+            const dayOffsets = [
+                0, -1, 0, -1, 0, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0
+            ];
+            let adjustedDay = term.day + (dayOffsets[termIndex] || 0);
+            
+            // 处理跨年情况
+            if (term.month === 0 && term.day < 10) {
+                adjustedDay = term.day + (year - baseYear > 0 ? 1 : 0);
+            }
+            
+            return new Date(year, term.month, adjustedDay);
+        }
+
+        // 查找当前节气
+        function findCurrentTerm() {
+            const now = new Date();
+            const year = now.getFullYear();
+            
+            // 先检查今年
+            for (let i = 0; i < solarTerms.length; i++) {
+                const termDate = getTermDate(i, year);
+                const nextTermDate = i < solarTerms.length - 1 
+                    ? getTermDate(i + 1, year) 
+                    : getTermDate(0, year + 1);
+                
+                if (now >= termDate && now < nextTermDate) {
+                    return { current: i, year };
+                }
+            }
+            
+            // 如果还没到今年的节气（比如1月初），检查去年
+            for (let i = 0; i < solarTerms.length; i++) {
+                const termDate = getTermDate(i, year - 1);
+                const nextTermDate = i < solarTerms.length - 1 
+                    ? getTermDate(i + 1, year - 1) 
+                    : getTermDate(0, year);
+                
+                if (now >= termDate && now < nextTermDate) {
+                    return { current: i, year: year - 1 };
+                }
+            }
+            
+            return { current: 0, year };
+        }
+
+        // 查找下一个节气
+        function findNextTerm(currentIndex, year) {
+            const now = new Date();
+            const nextIndex = (currentIndex + 1) % solarTerms.length;
+            let nextYear = year;
+            
+            if (nextIndex === 0) {
+                nextYear = year + 1;
+            }
+            
+            return { index: nextIndex, year: nextYear };
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const month = chineseMonths[date.getMonth()];
+            const day = date.getDate();
+            const week = weekDays[date.getDay()];
+            return `${month}${day}日 · ${week}`;
+        }
+
+        // 更新当前节气显示
+        function updateCurrentTerm() {
+            const { current, year } = findCurrentTerm();
+            const term = solarTerms[current];
+            const termDate = getTermDate(current, year);
+            const nextTermDate = getTermDate((current + 1) % solarTerms.length, 
+                                            current === solarTerms.length - 1 ? year + 1 : year);
+            
+            document.getElementById('currentTerm').textContent = term.name;
+            document.getElementById('currentDate').textContent = 
+                `${chineseMonths[termDate.getMonth()]}${termDate.getDate()}日 - ${chineseMonths[nextTermDate.getMonth()]}${nextTermDate.getDate()}日`;
+            document.getElementById('quote').textContent = term.quote;
+            
+            return { current, year };
+        }
+
+        // 更新倒计时
+        function updateCountdown() {
+            const { current, year } = findCurrentTerm();
+            const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
+            const nextTerm = solarTerms[nextIndex];
+            const nextDate = getTermDate(nextIndex, nextYear);
+            const now = new Date();
+            const diff = nextDate - now;
+            
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            }
+            
+            document.getElementById('nextTerm').textContent = nextTerm.name;
+            document.getElementById('nextDate').textContent = 
+                `${chineseMonths[nextDate.getMonth()]}${nextDate.getDate()}日 · ${weekDays[nextDate.getDay()]}`;
+        }
+
+        // 生成时间线
+        function generateTimeline() {
+            const { current, year } = findCurrentTerm();
+            const now = new Date();
+            const container = document.getElementById('timelineGrid');
+            
+            container.innerHTML = solarTerms.map((term, index) => {
+                const termDate = getTermDate(index, year);
+                const isPast = termDate < now;
+                const isCurrent = index === current;
+                
+                let classes = 'timeline-item';
+                if (isCurrent) classes += ' current';
+                else if (isPast) classes += ' passed';
+                
+                return `
+                    <div class="${classes}">
+                        <div class="item-index">第 ${index + 1} 节气</div>
+                        <div class="item-name">${term.name}</div>
+                        <div class="item-date">${chineseMonths[termDate.getMonth()]}${termDate.getDate()}日</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 初始化
+        function init() {
+            updateCurrentTerm();
+            updateCountdown();
+            generateTimeline();
+            
+            // 每秒更新倒计时
+            setInterval(() => {
+                updateCountdown();
+                // 检查是否跨节气
+                const { current } = findCurrentTerm();
+                updateCurrentTerm();
+                generateTimeline();
+            }, 1000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
