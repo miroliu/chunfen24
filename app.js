@@ -389,10 +389,37 @@ function init() {
 // ==================== DeepSeek AI 功能 ====================
 
 /**
- * 设置API密钥
+ * 显示API Key输入框
  */
-function setApiKey(key) {
-    localStorage.setItem('deepseek_api_key', key);
+function showApiKeyInput() {
+    const currentKey = localStorage.getItem('deepseek_api_key') || '';
+    const key = prompt(
+        '请输入 DeepSeek API Key:\n\n' +
+        '获取方式: https://platform.deepseek.com\n' +
+        '注册后点击"API keys"创建\n\n' +
+        '当前已设置: ' + (currentKey ? '******' + currentKey.slice(-4) : '无'),
+        currentKey
+    );
+    
+    if (key !== null) {
+        if (key.trim() === '') {
+            // 清空API Key
+            localStorage.removeItem('deepseek_api_key');
+            alert('API Key 已清除');
+            location.reload();
+        } else {
+            localStorage.setItem('deepseek_api_key', key.trim());
+            alert('API Key 已保存！');
+            location.reload();
+        }
+    }
+}
+
+/**
+ * 清除API密钥
+ */
+function clearApiKey() {
+    localStorage.removeItem('deepseek_api_key');
     location.reload();
 }
 
@@ -404,10 +431,7 @@ function toggleAIGenerate() {
     const content = document.getElementById('aiContent');
 
     if (!DEEPSEEK_API_KEY) {
-        const key = prompt('请输入 DeepSeek API Key:\n(可前往 https://platform.deepseek.com 获取)\n密钥将保存在本地浏览器中');
-        if (key) {
-            setApiKey(key);
-        }
+        showApiKeyInput();
         return;
     }
 
