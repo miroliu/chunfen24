@@ -1,11 +1,6 @@
-// ==================== DeepSeek AI 配置 ====================
-const DEEPSEEK_API_KEY = localStorage.getItem('deepseek_api_key') || '';
-const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
-
-// AI生成内容缓存
-let aiGeneratedContent = {};
-
-// 二十四节气名称
+// ==================== 全局状态 ====================
+let selectedTermIndex = null;
+let intervalId = null;
 const solarTerms = [
     '小寒', '大寒', '立春', '雨水', '惊蛰', '春分',
     '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
@@ -328,12 +323,6 @@ function selectTerm(index) {
     updateDisplay(index, year, targetYear);
     updateCountdown(index, targetYear);
     generateTimeline(findCurrentTerm().current);
-
-    // 如果AI内容正在显示，生成新内容
-    const content = document.getElementById('aiContent');
-    if (content.style.display !== 'none') {
-        generateAIContent(index);
-    }
 }
 
 // 重置为默认显示
@@ -349,12 +338,6 @@ function resetToDefault() {
     document.getElementById('resetBtn').classList.remove('visible');
     document.getElementById('countdownCard').classList.add('active');
     document.getElementById('countdownHint').classList.remove('visible');
-
-    // 如果AI内容正在显示，生成新内容
-    const content = document.getElementById('aiContent');
-    if (content.style.display !== 'none') {
-        generateAIContent(nextIndex);
-    }
 }
 
 // 初始化
@@ -384,149 +367,6 @@ function init() {
             generateTimeline(current);
         }
     }, 1000);
-}
-
-// ==================== DeepSeek AI 功能 ====================
-
-/**
- * 显示API Key输入框
- */
-function showApiKeyInput() {
-    const currentKey = localStorage.getItem('deepseek_api_key') || '';
-    const key = prompt(
-        '请输入 DeepSeek API Key:\n\n' +
-        '获取方式: https://platform.deepseek.com\n' +
-        '注册后点击"API keys"创建\n\n' +
-        '当前已设置: ' + (currentKey ? '******' + currentKey.slice(-4) : '无'),
-        currentKey
-    );
-    
-    if (key !== null) {
-        if (key.trim() === '') {
-            // 清空API Key
-            localStorage.removeItem('deepseek_api_key');
-            alert('API Key 已清除');
-            location.reload();
-        } else {
-            localStorage.setItem('deepseek_api_key', key.trim());
-            alert('API Key 已保存！');
-            location.reload();
-        }
-    }
-}
-
-/**
- * 清除API密钥
- */
-function clearApiKey() {
-    localStorage.removeItem('deepseek_api_key');
-    location.reload();
-}
-
-/**
- * 切换AI生成内容显示
- */
-function toggleAIGenerate() {
-    const btn = document.getElementById('aiToggle');
-    const content = document.getElementById('aiContent');
-
-    if (!DEEPSEEK_API_KEY) {
-        showApiKeyInput();
-        return;
-    }
-
-    if (content.style.display === 'none') {
-        content.style.display = 'block';
-        btn.classList.add('active');
-        btn.textContent = '🎨 正在生成...';
-
-        generateAIContent(selectedTermIndex !== null ? selectedTermIndex : findCurrentTerm().current);
-    } else {
-        content.style.display = 'none';
-        btn.classList.remove('active');
-        btn.textContent = '✨ AI生成内容';
-    }
-}
-
-/**
- * 使用DeepSeek生成节气内容
- */
-async function generateAIContent(termIndex) {
-    const btn = document.getElementById('aiToggle');
-    const poemEl = document.getElementById('aiPoem');
-    const tipEl = document.getElementById('aiTip');
-
-    const termName = solarTerms[termIndex];
-    const termDate = getTermDate(termIndex, new Date().getFullYear());
-    const dateStr = termDate.getMonth() + 1 + '月' + termDate.getDate() + '日';
-
-    // 检查缓存
-    if (aiGeneratedContent[termIndex]) {
-        const cached = aiGeneratedContent[termIndex];
-        poemEl.textContent = cached.poem;
-        tipEl.textContent = cached.tip;
-        btn.textContent = '🎨 刷新内容';
-        return;
-    }
-
-    poemEl.innerHTML = '<span class="ai-loading">正在调用DeepSeek AI...</span>';
-    tipEl.textContent = '';
-
-    try {
-        const response = await fetch(DEEPSEEK_API_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + DEEPSEEK_API_KEY
-            },
-            body: JSON.stringify({
-                model: 'deepseek-chat',
-                messages: [{
-                    role: 'user',
-                    content: '你是中国传统文化专家。请为"' + termName + '"节气(' + dateStr + ')生成独特的内容：\n\n1. 一首四句古风诗/词（融合节气特点、自然景象、情感）\n2. 一句养生/生活建议（简短，10-20字）\n\n请用JSON格式返回：\n{\n  "poem": "诗句内容（每句用逗号分隔）",\n  "tip": "养生建议"\n}\n\n不要使用任何表情符号，只需纯中文内容。'
-                }],
-                temperature: 0.9,
-                max_tokens: 200
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error('API错误: ' + response.status);
-        }
-
-        const data = await response.json();
-        const content = data.choices[0].message.content;
-
-        // 解析JSON
-        let result;
-        try {
-            result = JSON.parse(content);
-        } catch {
-            // 尝试提取JSON
-            const match = content.match(/\{[\s\S]*\}/);
-            if (match) {
-                result = JSON.parse(match[0]);
-            } else {
-                throw new Error('无法解析AI返回内容');
-            }
-        }
-
-        // 缓存结果
-        aiGeneratedContent[termIndex] = {
-            poem: result.poem,
-            tip: result.tip
-        };
-
-        poemEl.textContent = result.poem;
-        tipEl.textContent = result.tip;
-        btn.textContent = '🎨 刷新内容';
-
-    } catch (error) {
-        console.error('AI生成失败:', error);
-        poemEl.innerHTML = '<span class="ai-error">生成失败: ' + error.message + '</span>';
-        tipEl.textContent = '请检查API密钥或网络连接';
-        btn.textContent = '✨ 重试';
-    }
 }
 
 // 页面加载完成后初始化
