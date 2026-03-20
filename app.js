@@ -40,9 +40,21 @@ const chineseMonths = ['一月', '二月', '三月', '四月', '五月', '六月
 
 const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-// 全局状态
-let selectedTermIndex = null;
-let intervalId = null;
+// 四季定义
+const seasons = {
+    spring: { name: '春', indices: [2, 3, 4, 5, 6, 7], start: '立春', end: '谷雨' },
+    summer: { name: '夏', indices: [8, 9, 10, 11, 12, 13], start: '立夏', end: '大暑' },
+    autumn: { name: '秋', indices: [14, 15, 16, 17, 18, 19], start: '立秋', end: '霜降' },
+    winter: { name: '冬', indices: [20, 21, 22, 23, 0, 1], start: '立冬', end: '大寒' }
+};
+
+// 获取节气对应的季节
+function getSeasonForTerm(termIndex) {
+    if (termIndex >= 2 && termIndex <= 7) return 'spring';
+    if (termIndex >= 8 && termIndex <= 13) return 'summer';
+    if (termIndex >= 14 && termIndex <= 19) return 'autumn';
+    return 'winter';
+}
 
 /**
  * 节气日期预计算表 - 精确天文数据
@@ -179,15 +191,15 @@ function findPrevTerm(currentIndex, year) {
     return { index: prevIndex, year: prevYear };
 }
 
-// 检查节气是否已过（节气当天不算已过）
+// 检查节气是否已过
 function isTermPassed(index, year) {
     const termDate = getTermDate(index, year);
     const now = new Date();
-    // 节气当天不算已过，过了当天才算
-    const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-    return termDate < endOfDay && !(termDate.getFullYear() === now.getFullYear() && 
-           termDate.getMonth() === now.getMonth() && 
-           termDate.getDate() === now.getDate());
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const termOnly = new Date(termDate.getFullYear(), termDate.getMonth(), termDate.getDate());
+    
+    // 如果节气日期在今天之前，则已过
+    return termOnly < today;
 }
 
 // 更新显示
@@ -284,6 +296,7 @@ function generateTimeline(currentIndex) {
         const isCurrent = index === currentIndex && selectedTermIndex === null;
         const isSelected = selectedTermIndex === index;
         const isPast = isTermPassed(index, year);
+        const season = getSeasonForTerm(index);
         
         let classes = 'timeline-item';
         if (isCurrent) classes += ' current';
@@ -291,8 +304,8 @@ function generateTimeline(currentIndex) {
         if (isPast && !isSelected) classes += ' passed';
         
         return `
-            <div class="${classes}" onclick="selectTerm(${index})" data-index="${index}">
-                <div class="item-index">第 ${index + 1} 节气</div>
+            <div class="${classes}" onclick="selectTerm(${index})" data-index="${index}" data-season="${season}">
+                <div class="item-index">${seasons[season].name} · 第 ${index + 1} 节气</div>
                 <div class="item-name">${term}</div>
                 <div class="item-date">${chineseMonths[termDate.getMonth()]}${termDate.getDate()}日</div>
             </div>
@@ -311,6 +324,13 @@ function selectTerm(index) {
     }
     
     selectedTermIndex = index;
+    
+    // 移除之前的季节背景
+    document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
+    
+    // 添加当前季节背景
+    const season = getSeasonForTerm(index);
+    document.body.classList.add('season-' + season);
     
     let targetYear = year;
     const termDate = getTermDate(index, year);
@@ -331,6 +351,9 @@ function resetToDefault() {
     const { current, year } = findCurrentTerm();
     const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
     
+    // 移除季节背景
+    document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
+    
     updateDisplay(current, year, year);
     updateCountdown(nextIndex, nextYear);
     generateTimeline(current);
@@ -345,26 +368,34 @@ function init() {
     const { current, year } = findCurrentTerm();
     const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
     
+    // 根据当前节气设置季节背景
+    const currentSeason = getSeasonForTerm(current);
+    document.body.classList.add('season-' + currentSeason);
+    
     updateDisplay(current, year, year);
     updateCountdown(nextIndex, nextYear);
     generateTimeline(current);
     
     // 每秒更新倒计时
     intervalId = setInterval(() => {
-        if (selectedTermIndex !== null) {
-            const now = new Date();
-            const year = now.getFullYear();
-            let targetYear = year;
-            const termDate = getTermDate(selectedTermIndex, year);
-            if (termDate < now && selectedTermIndex < 2) {
-                targetYear = year + 1;
+        try {
+            if (selectedTermIndex !== null) {
+                const now = new Date();
+                const year = now.getFullYear();
+                let targetYear = year;
+                const termDate = getTermDate(selectedTermIndex, year);
+                if (termDate < now && selectedTermIndex < 2) {
+                    targetYear = year + 1;
+                }
+                updateCountdown(selectedTermIndex, targetYear);
+            } else {
+                const { current, year } = findCurrentTerm();
+                const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
+                updateCountdown(nextIndex, nextYear);
+                generateTimeline(current);
             }
-            updateCountdown(selectedTermIndex, targetYear);
-        } else {
-            const { current, year } = findCurrentTerm();
-            const { index: nextIndex, year: nextYear } = findNextTerm(current, year);
-            updateCountdown(nextIndex, nextYear);
-            generateTimeline(current);
+        } catch (e) {
+            console.error('Countdown update error:', e);
         }
     }, 1000);
 }

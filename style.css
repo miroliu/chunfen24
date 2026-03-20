@@ -342,18 +342,24 @@ header {
 }
 
 .timeline-item.current {
-    border-color: var(--primary);
-    background: rgba(196, 30, 58, 0.15);
+    border-color: var(--primary) !important;
+    background: rgba(196, 30, 58, 0.15) !important;
 }
 
 .timeline-item.current::after {
     content: '◆';
     position: absolute;
-    top: -10px;
+    bottom: -8px;
     left: 50%;
     transform: translateX(-50%);
     color: var(--primary);
     font-size: 1.2rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
 .timeline-item.selected {
@@ -362,8 +368,18 @@ header {
     box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
 }
 
+.timeline-item.current {
+    border-color: var(--primary) !important;
+    background: rgba(196, 30, 58, 0.15) !important;
+    opacity: 1 !important;
+}
+
 .timeline-item.passed {
     opacity: 0.5;
+}
+
+.timeline-item.passed.current {
+    opacity: 1 !important;
 }
 
 .item-index {
@@ -431,7 +447,89 @@ footer {
     letter-spacing: 0.1em;
 }
 
-/* 响应式设计 */
+        /* 二十四节气 - 四季色彩主题 */
+        
+        /* 春季 (6个节气) */
+        .season-spring .timeline-item {
+            border-color: rgba(76, 175, 80, 0.3);
+        }
+        .season-spring .timeline-item:hover {
+            border-color: rgba(76, 175, 80, 0.7);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.2);
+        }
+        .season-spring .timeline-item.current {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.15);
+        }
+        .season-spring .item-index,
+        .season-spring .season-label {
+            color: #81C784;
+        }
+        .season-spring .item-name {
+            color: #A5D6A7;
+        }
+        
+        /* 夏季 (6个节气) */
+        .season-summer .timeline-item {
+            border-color: rgba(244, 67, 54, 0.3);
+        }
+        .season-summer .timeline-item:hover {
+            border-color: rgba(244, 67, 54, 0.7);
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.2);
+        }
+        .season-summer .timeline-item.current {
+            border-color: #F44336;
+            background: rgba(244, 67, 54, 0.15);
+        }
+        .season-summer .item-index,
+        .season-summer .season-label {
+            color: #EF5350;
+        }
+        .season-summer .item-name {
+            color: #EF9A9A;
+        }
+        
+        /* 秋季 (6个节气) */
+        .season-autumn .timeline-item {
+            border-color: rgba(255, 152, 0, 0.3);
+        }
+        .season-autumn .timeline-item:hover {
+            border-color: rgba(255, 152, 0, 0.7);
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.2);
+        }
+        .season-autumn .timeline-item.current {
+            border-color: #FF9800;
+            background: rgba(255, 152, 0, 0.15);
+        }
+        .season-autumn .item-index,
+        .season-autumn .season-label {
+            color: #FFB74D;
+        }
+        .season-autumn .item-name {
+            color: #FFCC80;
+        }
+        
+        /* 冬季 (6个节气) */
+        .season-winter .timeline-item {
+            border-color: rgba(33, 150, 243, 0.3);
+        }
+        .season-winter .timeline-item:hover {
+            border-color: rgba(33, 150, 243, 0.7);
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);
+        }
+        .season-winter .timeline-item.current {
+            border-color: #2196F3;
+            background: rgba(33, 150, 243, 0.15);
+        }
+        .season-winter .item-index,
+        .season-winter .season-label {
+            color: #64B5F6;
+        }
+        .season-winter .item-name {
+            color: #90CAF9;
+        }
+        
+        /* 响应式设计 */
 @media (max-width: 900px) {
     .timeline-grid {
         grid-template-columns: repeat(3, 1fr);
